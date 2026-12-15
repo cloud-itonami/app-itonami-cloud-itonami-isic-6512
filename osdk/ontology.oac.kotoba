@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-6512
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.nonlifeinsuranceunderwriting.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-6512")
+  (:iri-base "https://itonami.cloud/ns/non-life-insurance-underwriting#")
+
+  (class :non-life-insurance-underwriting/PolicyApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:non-life-insurance-underwriting/DomainGovernedArtifact])
+    (:primary-key :non-life-insurance-underwriting/entityId)
+    (:required [:non-life-insurance-underwriting/entityId :non-life-insurance-underwriting/applicantName :non-life-insurance-underwriting/coverageType :non-life-insurance-underwriting/sumInsured :non-life-insurance-underwriting/submittedAt :non-life-insurance-underwriting/kycComplete])
+    (:invariant "The Non-Life Insurance Governor must hold a valid license for the relevant jurisdiction before approving any policy binding or claim settlem")
+    (:meaning "Governor"))
+
+  (class :non-life-insurance-underwriting/UnderwritingAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:non-life-insurance-underwriting/DomainGovernedArtifact])
+    (:primary-key :non-life-insurance-underwriting/entityId)
+    (:required [:non-life-insurance-underwriting/entityId :non-life-insurance-underwriting/riskScore :non-life-insurance-underwriting/premiumProposed :non-life-insurance-underwriting/assessmentNotes :non-life-insurance-underwriting/assessedAt :non-life-insurance-underwriting/flaggedForReview])
+    (:invariant "The Underwriter-LLM may draft assessments and flag risks but must never unilaterally bind coverage or settle claims without governor approva")
+    (:meaning "Advisory"))
+
+  (class :non-life-insurance-underwriting/PolicyBinding
+    (:extends [:kotoba/Resource])
+    (:implements [:non-life-insurance-underwriting/DomainGovernedArtifact])
+    (:primary-key :non-life-insurance-underwriting/entityId)
+    (:required [:non-life-insurance-underwriting/entityId :non-life-insurance-underwriting/policyNumber :non-life-insurance-underwriting/effectiveDate :non-life-insurance-underwriting/expiryDate :non-life-insurance-underwriting/finalPremium :non-life-insurance-underwriting/boundAt])
+    (:invariant "A claim settlement amount must not exceed the sum insured specified in the originating policy binding.")
+    (:meaning "Validation"))
+
+  (class :non-life-insurance-underwriting/ClaimFiling
+    (:extends [:kotoba/Resource])
+    (:implements [:non-life-insurance-underwriting/DomainGovernedArtifact])
+    (:primary-key :non-life-insurance-underwriting/entityId)
+    (:required [:non-life-insurance-underwriting/entityId :non-life-insurance-underwriting/claimAmount :non-life-insurance-underwriting/incidentDescription :non-life-insurance-underwriting/filedAt :non-life-insurance-underwriting/documentationComplete])
+    (:invariant "No underwriting assessment may proceed unless the associated policy application has kycComplete set to true.")
+    (:meaning "Precondition"))
+
+  (class :non-life-insurance-underwriting/ClaimSettlement
+    (:extends [:kotoba/Resource])
+    (:implements [:non-life-insurance-underwriting/DomainGovernedArtifact])
+    (:primary-key :non-life-insurance-underwriting/entityId)
+    (:required [:non-life-insurance-underwriting/entityId :non-life-insurance-underwriting/settledAmount :non-life-insurance-underwriting/settlementStatus :non-life-insurance-underwriting/governorRationale :non-life-insurance-underwriting/settledAt])
+    (:invariant "All governor decisions (approvals, denials, settlements) are recorded in an append-only audit ledger and cannot be retroactively modified.")
+    (:meaning "Governance"))
+
+  (class :non-life-insurance-underwriting/CorporateIntelligenceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:non-life-insurance-underwriting/DomainGovernedArtifact])
+    (:primary-key :non-life-insurance-underwriting/entityId)
+    (:required [:non-life-insurance-underwriting/entityId :non-life-insurance-underwriting/entityName :non-life-insurance-underwriting/riskIndicators :non-life-insurance-underwriting/retrievedAt :non-life-insurance-underwriting/sourceReliability])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Corporate intelligence data used to enrich underwriting and claims decisions."))
+
+  (relation :non-life-insurance-underwriting/applicationAssessment
+    (:from :non-life-insurance-underwriting/PolicyApplication)
+    (:to :non-life-insurance-underwriting/UnderwritingAssessment)
+    (:foreign-key :non-life-insurance-underwriting/entityId))
+
+  (relation :non-life-insurance-underwriting/assessmentBinding
+    (:from :non-life-insurance-underwriting/UnderwritingAssessment)
+    (:to :non-life-insurance-underwriting/PolicyBinding)
+    (:foreign-key :non-life-insurance-underwriting/entityId))
+
+  (relation :non-life-insurance-underwriting/bindingClaim
+    (:from :non-life-insurance-underwriting/PolicyBinding)
+    (:to :non-life-insurance-underwriting/ClaimFiling)
+    (:foreign-key :non-life-insurance-underwriting/entityId))
+
+  (relation :non-life-insurance-underwriting/claimSettlement
+    (:from :non-life-insurance-underwriting/ClaimFiling)
+    (:to :non-life-insurance-underwriting/ClaimSettlement)
+    (:foreign-key :non-life-insurance-underwriting/entityId))
+
+  (relation :non-life-insurance-underwriting/intelligenceAssessment
+    (:from :non-life-insurance-underwriting/CorporateIntelligenceRecord)
+    (:to :non-life-insurance-underwriting/UnderwritingAssessment)
+    (:foreign-key :non-life-insurance-underwriting/entityId))
+
+  (action :non-life-insurance-underwriting/submit-policy-application
+    (:target :non-life-insurance-underwriting/PolicyApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new policy application record for non-life coverage intake."))
+
+  (action :non-life-insurance-underwriting/run-underwriting-assessment
+    (:target :non-life-insurance-underwriting/UnderwritingAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers the Underwriter-LLM to produce a risk assessment for a policy application."))
+
+  (action :non-life-insurance-underwriting/approve-policy-binding
+    (:target :non-life-insurance-underwriting/PolicyBinding)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Non-Life Insurance Governor approves an underwriting assessment and issues a policy binding."))
+
+  (action :non-life-insurance-underwriting/file-claim
+    (:target :non-life-insurance-underwriting/ClaimFiling)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new claim filing against an active policy binding."))
+
+  (action :non-life-insurance-underwriting/settle-claim
+    (:target :non-life-insurance-underwriting/ClaimSettlement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Non-Life Insurance Governor reviews and finalizes a claim settlement decision."))
+
+  (action :non-life-insurance-underwriting/enrich-with-corporate-intelligence
+    (:target :non-life-insurance-underwriting/CorporateIntelligenceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Retrieves and attaches corporate intelligence data to an underwriting assessment."))
+
+)
