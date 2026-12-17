@@ -1,23 +1,16 @@
-export {
-  approvePolicyBinding,
-  enrichWithCorporateIntelligence,
-  fileClaim,
-  runUnderwritingAssessment,
-  settleClaim,
-  submitPolicyApplication,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  ClaimFiling,
-  ClaimSettlement,
-  CorporateIntelligenceRecord,
-  PolicyApplication,
-  PolicyBinding,
-  UnderwritingAssessment,
+  RepositoryAnchor,
+  Isic6512ConceptNode,
+  Isic6512CrosswalkEdge,
+  Isic6512Receipt,
+  Isic6512SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
