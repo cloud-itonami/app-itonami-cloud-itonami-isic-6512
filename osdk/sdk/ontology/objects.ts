@@ -1,6 +1,6 @@
-export { ClaimFiling } from './objects/ClaimFiling.js';
-export { ClaimSettlement } from './objects/ClaimSettlement.js';
-export { CorporateIntelligenceRecord } from './objects/CorporateIntelligenceRecord.js';
-export { PolicyApplication } from './objects/PolicyApplication.js';
-export { PolicyBinding } from './objects/PolicyBinding.js';
-export { UnderwritingAssessment } from './objects/UnderwritingAssessment.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isic6512ConceptNode } from './objects/Isic6512ConceptNode.js';
+export { Isic6512CrosswalkEdge } from './objects/Isic6512CrosswalkEdge.js';
+export { Isic6512Receipt } from './objects/Isic6512Receipt.js';
+export { Isic6512SchemeEntry } from './objects/Isic6512SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';

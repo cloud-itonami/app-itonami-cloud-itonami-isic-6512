@@ -1,6 +1,3 @@
-export { approvePolicyBinding } from './actions/approvePolicyBinding.js';
-export { enrichWithCorporateIntelligence } from './actions/enrichWithCorporateIntelligence.js';
-export { fileClaim } from './actions/fileClaim.js';
-export { runUnderwritingAssessment } from './actions/runUnderwritingAssessment.js';
-export { settleClaim } from './actions/settleClaim.js';
-export { submitPolicyApplication } from './actions/submitPolicyApplication.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
